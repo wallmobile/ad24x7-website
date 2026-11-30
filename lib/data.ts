@@ -20,10 +20,10 @@ import {
 } from "lucide-react";
 
 export const NAV_LINKS = [
-  { label: "Home", href: "#" },
+  { label: "Home", href: "/" },
   { label: "Services", href: "#services" },
   { label: "About", href: "#about" },
-  { label: "Blog", href: "blog" },
+  { label: "Blog", href: "/blog" },
   { label: "Contact", href: "#contact" },
 ] as const;
 
@@ -311,7 +311,7 @@ export const FOOTER = {
       title: "Company",
       links: [
         { label: "About Us", href: "#about" },
-        { label: "Blog", href: "#blog" },
+        { label: "Blog", href: "/blog" },
         { label: "Contact", href: "#contact" },
         { label: "Careers", href: "#" },
         { label: "Case Studies", href: "#" },

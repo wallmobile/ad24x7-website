@@ -7,7 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { NAV_LINKS } from "@/lib/data";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
-import { homeLink } from "@/lib/links";
+import { homeLink, scrollHomeToTop } from "@/lib/links";
 
 /**
  * Floating pill navbar: stays fixed while scrolling, tightens + blurs once you scroll,
@@ -20,7 +20,7 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   // on blog pages the "Blog" link stays highlighted; on home the scroll-spy below takes over
   const [active, setActive] = useState<string>(
-    isHome ? NAV_LINKS[0].href : pathname.startsWith("/blog") ? "#blog" : "",
+    isHome ? NAV_LINKS[0].href : pathname.startsWith("/blog") ? "/blog" : "",
   );
   const [hovered, setHovered] = useState<string | null>(null);
 
@@ -44,13 +44,14 @@ export function Navbar() {
       (entries) => {
         entries.forEach((e) => seen.set(e.target.id, e));
         const current = NAV_LINKS.find(
-          (l) => seen.get(l.href.slice(1))?.isIntersecting,
+          (l) => l.href.startsWith("#") && seen.get(l.href.slice(1))?.isIntersecting,
         );
         if (current) setActive(current.href);
       },
       { rootMargin: "-40% 0px -55% 0px" },
     );
     NAV_LINKS.forEach((l) => {
+      if (!l.href.startsWith("#")) return;
       const el = document.getElementById(l.href.slice(1));
       if (el) io.observe(el);
     });
@@ -58,6 +59,12 @@ export function Navbar() {
   }, [isHome]);
 
   const lit = hovered ?? active;
+
+  // "/" links: on the home page scroll to the top (no reload, no "#" in the URL)
+  const goTop = (e: React.MouseEvent) => {
+    scrollHomeToTop(e, isHome);
+    if (isHome) setActive("/");
+  };
 
   return (
     <>
@@ -79,7 +86,8 @@ export function Navbar() {
         >
           <div className="relative flex items-center justify-between gap-3 rounded-[40px] border border-line bg-white/80 py-2 pl-5 pr-2 shadow-[0_14px_40px_rgba(10,12,16,.12)] backdrop-blur-xl dark:border-white/10 dark:bg-[#0b0f15]/80 dark:shadow-[0_14px_44px_rgba(0,0,0,.55)]">
             <a
-              href={isHome ? "#" : "/"}
+              href="/"
+              onClick={goTop}
               aria-label="Ad24x7 Technologies home"
               className="shrink-0"
             >
@@ -112,6 +120,7 @@ export function Navbar() {
                   <a
                     key={l.href}
                     href={homeLink(l.href, isHome)}
+                    onClick={l.href === "/" ? goTop : undefined}
                     onMouseEnter={() => setHovered(l.href)}
                     onFocus={() => setHovered(l.href)}
                     onBlur={() => setHovered(null)}
@@ -180,7 +189,10 @@ export function Navbar() {
                   <a
                     key={l.href}
                     href={homeLink(l.href, isHome)}
-                    onClick={() => setOpen(false)}
+                    onClick={(e) => {
+                      setOpen(false);
+                      if (l.href === "/") goTop(e);
+                    }}
                     className={`flex min-h-12 items-center rounded-2xl px-4 text-[15px] font-medium hover:bg-[#f3f6f9] dark:hover:bg-white/5 ${
                       active === l.href
                         ? "bg-brand/10 text-brand-700"
