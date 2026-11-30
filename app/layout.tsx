@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Inter_Tight } from "next/font/google";
 import { MotionConfig } from "@/components/ui/MotionConfig";
 import { JsonLd } from "@/components/JsonLd";
+import { AnimatedFavicon } from "@/components/ui/AnimatedFavicon";
 import { ORGANIZATION_LD, SITE, SITE_URL, WEBSITE_LD } from "@/lib/site";
 import "./globals.css";
 
@@ -33,7 +34,8 @@ export const metadata: Metadata = {
     title: SITE.title,
     description: SITE.description,
   },
-  // favicon: app/icon.svg, iOS home-screen icon: app/apple-icon.tsx (picked up automatically by Next.js)
+  // favicon: app/icon.png (static fallback), iOS home-screen icon: app/apple-icon.png (picked up automatically by Next.js);
+  // the animated tab icon is played by <AnimatedFavicon /> from public/favicon-sprite.png
 };
 
 export const viewport: Viewport = {
@@ -52,6 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <JsonLd data={WEBSITE_LD} />
       </head>
       <body>
+        <AnimatedFavicon />
         <MotionConfig>{children}</MotionConfig>
       </body>
     </html>
