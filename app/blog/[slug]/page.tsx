@@ -70,7 +70,7 @@ export default async function PostPage({ params }: Props) {
           articleSection: post.tag,
           url,
           mainEntityOfPage: url,
-          image: `${url}/opengraph-image`,
+          image: post.image?.url ?? `${url}/opengraph-image`,
           author: { "@type": "Organization", name: SITE.name, url: SITE_URL },
           publisher: { "@id": `${SITE_URL}/#organization` },
         }}
@@ -119,7 +119,12 @@ export default async function PostPage({ params }: Props) {
                 <p className="mt-4 max-w-[560px] text-[16.5px] leading-relaxed text-muted">{post.excerpt}</p>
               </div>
 
-              <BlogHeroScene topics={TOPICS} />
+              {post.image ? (
+                // eslint-disable-next-line @next/next/no-img-element -- served by WordPress, host varies per setup
+                <img src={post.image.url} alt={post.image.alt} className="aspect-[16/10] w-full rounded-[22px] object-cover shadow-[0_20px_50px_rgba(29,102,150,.22)]" />
+              ) : (
+                <BlogHeroScene topics={TOPICS} />
+              )}
             </div>
           </header>
 
@@ -195,9 +200,16 @@ export default async function PostPage({ params }: Props) {
                     className="group flex h-full flex-col overflow-hidden rounded-[26px] border border-line bg-card p-2.5 shadow-[0_14px_40px_rgba(29,102,150,.07)] transition duration-300 hover:-translate-y-1.5 hover:border-brand/30 hover:shadow-[0_26px_60px_rgba(29,102,150,.15)]"
                   >
                     <div className="relative flex h-[170px] items-center justify-center overflow-hidden rounded-[20px]" style={{ background: toneBg[p.tone] }}>
-                      <div className="grid-floor absolute -bottom-6 -left-[15%] -right-[15%] h-[100px] opacity-60 [--grid-color:rgba(255,255,255,.18)] [--grid-size:26px]" />
+                      {p.image ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- served by WordPress, host varies per setup
+                        <img src={p.image.url} alt={p.image.alt} loading="lazy" className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                      ) : (
+                        <>
+                          <div className="grid-floor absolute -bottom-6 -left-[15%] -right-[15%] h-[100px] opacity-60 [--grid-color:rgba(255,255,255,.18)] [--grid-size:26px]" />
+                          <PostArt tag={p.tag} className="relative size-[116px] transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110" />
+                        </>
+                      )}
                       <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-[11.5px] font-bold text-[#0a0c10] shadow-[0_4px_12px_rgba(10,12,16,.15)]">{p.tag}</span>
-                      <PostArt tag={p.tag} className="relative size-[116px] transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110" />
                     </div>
                     <div className="flex flex-1 flex-col px-3.5 pb-3 pt-4">
                       <p className="text-[12px] font-medium text-subtle">

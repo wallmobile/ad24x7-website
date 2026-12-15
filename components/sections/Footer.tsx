@@ -149,13 +149,14 @@ export function Footer() {
               <span className="inline-flex items-center gap-1.5">
                 Crafted with <Heart size={13} className="fill-[#e0245e] text-[#e0245e]" /> for Digital Growth
               </span>
-              <a
-                href="#"
+              <button
+                type="button"
+                onClick={() => window.scrollTo({ top: 0 })}
                 aria-label="Back to top"
                 className="glossy-blue flex size-10 shrink-0 items-center justify-center rounded-full text-white transition hover:-translate-y-1 hover:brightness-110"
               >
                 <ArrowUp size={15} />
-              </a>
+              </button>
             </div>
           </div>
         </div>

@@ -13,6 +13,8 @@ export type Post = {
   slug: string;
   tag: BlogTag;
   tone: "blue" | "dark" | "sky";
+  /** WordPress featured image — cards fall back to the category illustration without it */
+  image?: { url: string; alt: string };
   title: string;
   excerpt: string;
   date: string;
