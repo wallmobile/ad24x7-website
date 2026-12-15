@@ -320,7 +320,7 @@ export const FOOTER = {
     {
       title: "Quick Connect",
       links: [
-        { label: "hello@ad24x7.com", href: "mailto:hello@ad24x7.com" },
+        { label: "business@ad24x7.com", href: "mailto:business@ad24x7.com" },
         { label: "Privacy Policy", href: "#" },
         { label: "Terms of Service", href: "#" },
       ],

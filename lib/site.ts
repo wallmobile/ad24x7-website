@@ -9,7 +9,7 @@ export const SITE = {
   title: "Ad24x7 Technologies – Digital Marketing Agency",
   description:
     "Ad24x7 Technologies is a full-spectrum digital marketing agency delivering performance-driven solutions across web, social, search, and beyond.",
-  email: "hello@ad24x7.com",
+  email: "business@ad24x7.com",
   foundingYear: "2018",
   country: "IN",
   locale: "en_IN",

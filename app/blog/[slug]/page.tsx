@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, ChevronRight } from "lucide-react";
 import { Navbar } from "@/components/sections/Navbar";
+import { Contact } from "@/components/sections/Contact";
 import { Footer } from "@/components/sections/Footer";
 import { PostArt, toneBg } from "@/components/blog/postArt";
 import { ShareLinks } from "@/components/blog/ShareLinks";
@@ -173,7 +174,7 @@ export default async function PostPage({ params }: Props) {
                 <h2 className="relative font-display text-[22px] font-semibold leading-tight tracking-[-0.02em]">Need a growth plan?</h2>
                 <p className="relative mt-1.5 text-[14px] text-white/85">Talk to us about {post.tag}. Strategy. Creativity. Results.</p>
                 <Link
-                  href="/#contact"
+                  href="#contact"
                   className="group relative mt-5 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 text-[14px] font-semibold text-[#0a0c10] transition hover:-translate-y-0.5"
                 >
                   Get Free Quote <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
@@ -228,6 +229,7 @@ export default async function PostPage({ params }: Props) {
         </div>
       </article>
 
+      <Contact />
       <Footer />
     </main>
   );

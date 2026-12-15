@@ -7,7 +7,7 @@ import { CONTACT_SERVICES } from "@/lib/data";
 import { Reveal } from "@/components/ui/Reveal";
 
 const chips = [
-  { icon: Mail, title: "Email Us", text: "hello@ad24x7.com", href: "mailto:hello@ad24x7.com" },
+  { icon: Mail, title: "Email Us", text: "business@ad24x7.com", href: "mailto:business@ad24x7.com" },
   { icon: Phone, title: "Call Us", text: "Mon – Sat, 10 AM – 7 PM" },
   { icon: Clock, title: "Response Time", text: "4–8 business hours" },
 ];
@@ -15,6 +15,13 @@ const chips = [
 const field =
   "w-full min-h-10 rounded-xl border border-white/25 bg-white/15 px-3.5 py-2 text-[14px] text-white outline-none backdrop-blur-sm transition placeholder:text-white/60 focus:border-white/70 focus:bg-white/20 focus:shadow-[0_0_0_4px_rgba(255,255,255,.15)]";
 const label = "flex flex-col gap-1 text-[12px] font-semibold text-white/90";
+
+/** marks a compulsory field (screen readers already get this from `required`) */
+const Star = () => (
+  <span aria-hidden className="text-[#ffd166]">
+    *
+  </span>
+);
 
 /** Radar map: dotted globe-ish disc, rings, crosshair, rotating sweep and the office pin. */
 function Radar() {
@@ -161,11 +168,26 @@ function ServiceSelect({ labelId }: { labelId: string }) {
 export function Contact() {
   const [sent, setSent] = useState(false);
 
-  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    // TODO: send `new FormData(e.currentTarget)` to your API route / email service here.
-    setSent(true);
-    e.currentTarget.reset();
+    const data = new FormData(e.currentTarget);
+    if (!data.get("service")) return setError("Please select a service.");
+    setSending(true);
+    setError("");
+    try {
+      const res = await fetch("/api/contact", { method: "POST", body: data });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error);
+      setSent(true);
+    } catch (err) {
+      // the form stays filled in, so nothing has to be typed again
+      setError((err instanceof Error && err.message) || "We couldn't send your message. Please try again.");
+    } finally {
+      setSending(false);
+    }
   }
 
   return (
@@ -190,7 +212,7 @@ export function Contact() {
               <div className="mt-5">
                 <Radar />
               </div>
-              <ul className="mt-4 flex flex-wrap justify-center gap-2">
+              <ul className="mt-4 flex flex-wrap justify-center gap-1.5">
                 {chips.map(({ icon: Icon, title, text, href }) => {
                   const inner = (
                     <>
@@ -200,7 +222,7 @@ export function Contact() {
                     </>
                   );
                   const cls =
-                    "inline-flex items-center gap-1.5 rounded-2xl border border-white/25 bg-white/10 px-3 py-1.5 text-[12px] backdrop-blur-sm transition hover:border-white/45 hover:bg-white/20";
+                    "inline-flex items-center gap-1 rounded-2xl border border-white/25 bg-white/10 px-2.5 py-1.5 text-[11.5px] backdrop-blur-sm transition hover:border-white/45 hover:bg-white/20";
                   return (
                     <li key={title}>
                       {href ? (
@@ -241,35 +263,43 @@ export function Contact() {
                       <h3 className="mb-4 font-display text-[21px] font-semibold tracking-[-0.02em]">Send Us a Message</h3>
                       <div className="grid grid-cols-2 gap-3">
                         <label className={label}>
-                          First Name
+                          <span>First Name <Star /></span>
                           <input className={field} name="firstName" type="text" placeholder="John" required autoComplete="given-name" />
                         </label>
                         <label className={label}>
-                          Last Name
-                          <input className={field} name="lastName" type="text" placeholder="Doe" autoComplete="family-name" />
+                          <span>Last Name <Star /></span>
+                          <input className={field} name="lastName" type="text" placeholder="Doe" required autoComplete="family-name" />
                         </label>
                         <label className={`${label} col-span-2 sm:col-span-1`}>
-                          Email Address
+                          <span>Email Address <Star /></span>
                           <input className={field} name="email" type="email" placeholder="john@company.com" required autoComplete="email" />
                         </label>
                         <label className={`${label} col-span-2 sm:col-span-1`}>
-                          Phone Number
-                          <input className={field} name="phone" type="tel" placeholder="+91 98765 43210" autoComplete="tel" />
+                          <span>Phone Number <Star /></span>
+                          <input className={field} name="phone" type="tel" placeholder="+91 98765 43210" required autoComplete="tel" />
                         </label>
                       </div>
                       <div className={`${label} mt-3`}>
-                        <span id="service-label">Service Interested In</span>
+                        <span id="service-label">Service Interested In <Star /></span>
                         <ServiceSelect labelId="service-label" />
                       </div>
                       <label className={`${label} mt-3`}>
-                        Tell Us About Your Project
-                        <textarea className={`${field} resize-y`} name="message" rows={2} placeholder="Brief us about your goals, budget, timeline..." />
+                        <span>Tell Us About Your Project <Star /></span>
+                        <textarea className={`${field} resize-y`} name="message" required rows={2} placeholder="Brief us about your goals, budget, timeline..." />
                       </label>
+                      {/* honeypot for spam bots: off screen, skipped by keyboard and screen readers */}
+                      <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px]" />
+                      {error && (
+                        <p role="alert" className="mt-3 rounded-xl border border-white/40 bg-[#05070a]/40 px-3.5 py-2 text-[13px] font-medium">
+                          {error}
+                        </p>
+                      )}
                       <button
                         type="submit"
-                        className="group mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-white text-[15px] font-semibold text-[#0a0c10] transition hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(5,7,10,.3)]"
+                        disabled={sending}
+                        className="group mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-white text-[15px] font-semibold text-[#0a0c10] transition hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(5,7,10,.3)] disabled:pointer-events-none disabled:opacity-70"
                       >
-                        Send Message <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
+                        {sending ? "Sending…" : "Send Message"} <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
                       </button>
                     </motion.form>
                   )}
