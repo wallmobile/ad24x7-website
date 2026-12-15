@@ -11,7 +11,7 @@ import { art, toneBg } from "@/components/blog/postArt";
 import type { Post } from "@/lib/posts";
 
 /** Featured story with a 3D illustration, and a row of all articles underneath to switch between them. */
-export function Blog({ posts }: { posts: Pick<Post, "slug" | "tag" | "tone" | "title" | "excerpt" | "date" | "readTime">[] }) {
+export function Blog({ posts }: { posts: Pick<Post, "slug" | "tag" | "tone" | "image" | "title" | "excerpt" | "date" | "readTime">[] }) {
   const [active, setActive] = useState(Math.min(2, posts.length - 1));
   if (posts.length === 0) return null;
   const post = posts[active] ?? posts[0];
@@ -105,16 +105,25 @@ export function Blog({ posts }: { posts: Pick<Post, "slug" | "tag" | "tone" | "t
                   </a>
                 </div>
 
-                <div className="relative hidden items-center justify-center md:flex">
-                  <Float
-                    className="size-[260px] lg:size-[300px]"
-                    distance={14}
-                    rotate={[-3, 3]}
-                    delay={0.1}
-                  >
-                    <Art />
-                  </Float>
-                </div>
+                {post.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- served by WordPress, host varies per setup
+                  <img
+                    src={post.image.url}
+                    alt={post.image.alt}
+                    className="aspect-[16/10] w-full rounded-[22px] object-cover shadow-[0_20px_50px_rgba(29,102,150,.22)]"
+                  />
+                ) : (
+                  <div className="relative hidden items-center justify-center md:flex">
+                    <Float
+                      className="size-[260px] lg:size-[300px]"
+                      distance={14}
+                      rotate={[-3, 3]}
+                      delay={0.1}
+                    >
+                      <Art />
+                    </Float>
+                  </div>
+                )}
               </motion.div>
             </AnimatePresence>
           </div>
@@ -153,9 +162,14 @@ export function Blog({ posts }: { posts: Pick<Post, "slug" | "tag" | "tone" | "t
                       className="flex h-[72px] w-[82px] shrink-0 items-center justify-center overflow-hidden rounded-xl"
                       style={{ background: toneBg[p.tone] }}
                     >
-                      <Thumb
-                        className={`size-[58px] transition-transform duration-500 ${on ? "scale-110" : "group-hover:scale-105"}`}
-                      />
+                      {p.image ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- served by WordPress, host varies per setup
+                        <img src={p.image.url} alt="" loading="lazy" className="size-full object-cover" />
+                      ) : (
+                        <Thumb
+                          className={`size-[58px] transition-transform duration-500 ${on ? "scale-110" : "group-hover:scale-105"}`}
+                        />
+                      )}
                     </span>
 
                     {/* content on the right */}

@@ -22,7 +22,7 @@ export const revalidate = 60;
 export default async function BlogIndex() {
   const all = await getAllPosts();
   // only plain data crosses into the client component (no icons / article bodies)
-  const posts: HubPost[] = all.map(({ slug, tag, tone, title, excerpt, date, readTime }) => ({ slug, tag, tone, title, excerpt, date, readTime }));
+  const posts: HubPost[] = all.map(({ slug, tag, tone, image, title, excerpt, date, readTime }) => ({ slug, tag, tone, image, title, excerpt, date, readTime }));
 
   return (
     <main className="overflow-x-clip p-2.5 sm:p-[18px]">

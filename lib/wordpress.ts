@@ -20,8 +20,21 @@ type WPPost = {
   title: { rendered: string };
   excerpt: { rendered: string };
   content: { rendered: string };
-  _embedded?: { "wp:term"?: WPTerm[][] };
+  _embedded?: { "wp:term"?: WPTerm[][]; "wp:featuredmedia"?: WPMedia[] };
 };
+/** source_url is missing when the media is private or deleted (WP embeds an error object instead) */
+type WPMedia = {
+  source_url?: string;
+  alt_text?: string;
+  media_details?: { sizes?: Record<string, { source_url: string } | undefined> };
+};
+
+/** the post's featured image, if one is set */
+function pickImage(media?: WPMedia): Post["image"] {
+  if (!media?.source_url) return undefined;
+  // "large" (1024px) is plenty for the cards and much lighter than the original upload
+  return { url: media.media_details?.sizes?.large?.source_url ?? media.source_url, alt: media.alt_text ?? "" };
+}
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", hellip: "…", rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“", ndash: "–", mdash: "—" };
 
@@ -84,6 +97,7 @@ function toPost(p: WPPost): Post {
     slug: p.slug,
     tag,
     tone: TONE[tag],
+    image: pickImage(p._embedded?.["wp:featuredmedia"]?.[0]),
     title: stripTags(p.title.rendered),
     excerpt,
     date: fmtDate(date),
@@ -96,7 +110,7 @@ function toPost(p: WPPost): Post {
 
 /** all published posts, newest first */
 export async function fetchWordPressPosts(): Promise<Post[]> {
-  const url = `${WP_URL}/wp-json/wp/v2/posts?_embed=wp:term&per_page=100&orderby=date&order=desc`;
+  const url = `${WP_URL}/wp-json/wp/v2/posts?_embed=wp:term,wp:featuredmedia&per_page=100&orderby=date&order=desc`;
   const res = await fetch(url, { next: { revalidate: WP_REVALIDATE } });
   if (!res.ok) throw new Error(`WordPress responded ${res.status}`);
   const data = (await res.json()) as WPPost[];
